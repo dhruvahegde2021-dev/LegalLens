@@ -1,73 +1,81 @@
-# React + TypeScript + Vite
+# AI Courtroom Simulator (LegalLens)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An interactive courtroom simulation where AI plays the role of a **Prosecutor** or **Defense Lawyer**, generating concise legal arguments based on case context and uploaded evidence. Built to explore how generative AI + retrieval-based context can simulate legal reasoning in real time.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- AI-generated prosecution and defense arguments via Groq's LLaMA 3 models
+- Evidence upload support (file + description)
+- Lightweight RAG (Retrieval-Augmented Generation) layer providing relevant legal principles as context
+- Firebase / Supabase integration for auth and data
+- Built with React 19 + Vite + TypeScript (frontend) and Express (backend)
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Layer | Technology |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Backend | Express.js, Node.js |
+| AI | Groq SDK (LLaMA 3 models) |
+| Database/Auth | Firebase, Supabase |
+| File Uploads | Multer |
 
-## Expanding the ESLint configuration
+## Project Structure
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+├── ai.js              # Handles AI prompt logic & Groq API calls
+├── rag.js             # Returns relevant legal context (RAG)
+├── server.js          # Express server: chat & evidence upload routes
+├── src/               # React frontend (Vite)
+├── test-groq.ts       # Script to test Groq API connectivity
+├── vite.config.ts     # Vite config with backend proxy
+└── .env.example       # Sample environment variables
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Getting Started
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### 1. Clone the repo
+```bash
+git clone https://github.com/dhruvahegde2021-dev/<your-repo-name>.git
+cd <your-repo-name>
 ```
+
+### 2. Install dependencies
+```bash
+npm install
+```
+
+### 3. Set up environment variables
+Copy `.env.example` to `.env` and fill in your own keys:
+```bash
+cp .env.example .env
+```
+
+You'll need:
+- A free [Groq API key](https://console.groq.com/keys)
+- A [Supabase](https://supabase.com/) project URL and anon key (if using auth/storage features)
+
+### 4. Run the app
+```bash
+npm run dev
+```
+This runs the Vite frontend and Express backend concurrently.
+
+- Frontend: `http://localhost:5173`
+- Backend: `http://localhost:5000` (or as set in `.env`)
+
+## How It Works
+
+1. User submits a message or piece of evidence.
+2. `rag.js` retrieves relevant legal principles (burden of proof, reasonable doubt, etc.) as context.
+3. `ai.js` sends this context + conversation to Groq's LLaMA 3 model with a role-specific system prompt (prosecution or defense).
+4. The AI responds with a short, courtroom-style argument (3–4 sentences).
+
+## Notes
+
+- This is a prototype/educational project and not intended for real legal use.
+- API keys are required for AI responses to work — see `.env.example`.
+
+## License
+
+MIT License — feel free to fork and build on this project.
